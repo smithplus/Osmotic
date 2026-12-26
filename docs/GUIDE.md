@@ -35,6 +35,8 @@ Turn the camera on and click **Connect** next to it. Five lights track the steps
 
 While connected, your Mac is on the camera's Wi-Fi, so it has **no Internet over Wi-Fi**. Ethernet, or an iPhone sharing its connection over a cable, keeps you online. **Disconnect** hands the camera back and returns the Mac to your network. Quitting the app does the same thing first.
 
+To fill the screen without going full screen, double-click the empty part of the top plate, or use **Window › Zoom** or ⌥-click the green button. Do it again to go back to the previous size. The green button on its own still enters full screen.
+
 Cameras you have used before appear under "Connected before", so a second trip is one click. "Forget cameras" in Settings clears that list.
 
 ## Files: download from the card

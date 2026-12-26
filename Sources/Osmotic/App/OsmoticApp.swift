@@ -20,6 +20,8 @@ struct OsmoticApp: App {
         .windowStyle(.hiddenTitleBar)
         .windowBackgroundDragBehavior(.enabled)
         .defaultSize(width: 1120, height: 740)
+        // Zoom fills the screen (menu bar and Dock stay); full screen is still the green button's own job.
+        .windowIdealSize(.maximum)
         .commands {
             CommandGroup(replacing: .newItem) {}
             CommandGroup(after: .appInfo) {

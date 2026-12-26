@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct RootView: View {
@@ -22,6 +23,7 @@ struct RootView: View {
 /// The strip across the top of every screen: the printed wordmark on the left, the tabs centered and
 /// whatever status that screen wants on the right, aligned with the panels below. The window buttons
 /// sit in the title-bar band above it (the content starts under that band), so no room is kept here.
+/// With the title bar hidden the plate is what looks like one, so its free space also acts like one.
 struct TopPlate<Center: View, Trailing: View>: View {
     @ViewBuilder var center: Center
     @ViewBuilder var trailing: Trailing
@@ -41,6 +43,7 @@ struct TopPlate<Center: View, Trailing: View>: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Osmotic")
+                .allowsHitTesting(false)  // clicks on the wordmark reach the handle behind it
                 Spacer()
                 trailing
             }
@@ -48,15 +51,48 @@ struct TopPlate<Center: View, Trailing: View>: View {
         }
         .padding(.horizontal, Theme.s3)
         .frame(height: 44)
+        .background { TitleBarHandle() }
+    }
+}
+
+/// The title-bar gestures for the free space of the plate: drag to move the window, double-click to
+/// fill the screen or go back to the previous size. It sits behind the tabs and keys, so they get
+/// their clicks first.
+private struct TitleBarHandle: View {
+    var body: some View {
+        Color.clear
+            .contentShape(Rectangle())
+            .gesture(WindowDragGesture())
+            .simultaneousGesture(TapGesture(count: 2).onEnded { doubleClicked() })
+            .allowsWindowActivationEvents()
+            .accessibilityHidden(true)
+    }
+
+    /// Follows System Settings › Desktop & Dock, "Double-click a window's title bar to".
+    private func doubleClicked() {
+        guard let window = NSApp.keyWindow, !window.styleMask.contains(.fullScreen) else { return }
+        switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") {
+        case "None": break
+        case "Minimize": window.performMiniaturize(nil)
+        default: window.performZoom(nil)
+        }
     }
 }
 
 /// The Settings key on the plate: the same door as ⌘, and the menu item, where a hand looks for it.
 struct SettingsKey: View {
+    /// Just the gear, where the plate has no room for the word.
+    var iconOnly = false
+
     var body: some View {
         SettingsLink {
-            Label("Settings", systemImage: "gearshape.fill")
+            if iconOnly {
+                Image(systemName: "gearshape.fill").imageScale(.small)
+            } else {
+                Label("Settings", systemImage: "gearshape.fill")
+            }
         }
+        .accessibilityLabel("Settings")
         .buttonStyle(.compactKey)
         .help("Open Osmotic's settings")
     }

@@ -233,6 +233,9 @@ struct WorkspaceTabs: View {
 /// The library's top strip: the wordmark, the Files · Live · Webcam tabs in the middle, link LED and Disconnect on the right.
 struct LibraryTopPlate: View {
     @Environment(AppModel.self) private var model
+    /// Below this width the right-hand block would run under the centered tabs ("Reconectando" is the longest case).
+    private static let roomyWidth: CGFloat = 1040
+    @State private var narrow = false
 
     var body: some View {
         TopPlate {
@@ -249,7 +252,7 @@ struct LibraryTopPlate: View {
                         label: model.linkLost ? (model.reconnecting ? "Reconnecting" : "No signal") : "Linked")
                 }
                 CassetteKeyBank(compact: true) {
-                    SettingsKey()
+                    SettingsKey(iconOnly: narrow)
                     if model.isCard {
                         Button {
                             model.ejectCard()
@@ -269,6 +272,11 @@ struct LibraryTopPlate: View {
                     }
                 }
             }
+        }
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+        } action: {
+            narrow = $0 < Self.roomyWidth
         }
     }
 }
